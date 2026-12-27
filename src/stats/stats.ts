@@ -25,7 +25,14 @@ export type DashboardStats = {
   recentSessions: RecentSessionStat[];
 };
 
-const questionDomainById = new Map(questions.map((question) => [question.id, question.domain]));
+const questionDomainById = new Map<string, Domain>([
+  ...questions.map((question): [string, Domain] => [question.id, question.domain]),
+  ["agent-architecture-011", "agent-architecture"],
+  ["claude-code-002", "claude-code"],
+  ["claude-code-006", "claude-code"],
+  ["prompt-structured-output-008", "prompt-structured-output"],
+  ["prompt-structured-output-010", "prompt-structured-output"],
+]);
 
 function toDay(value: string | Date): string {
   const date = new Date(value);
@@ -68,7 +75,7 @@ export function calculateDashboardStats(progress: ProgressState, now: Date): Das
 
   const domainBuckets = new Map<Domain, { correct: number; answered: number }>();
   for (const attempt of progress.attempts) {
-    const domain = questionDomainById.get(attempt.questionId);
+    const domain = attempt.domain ?? questionDomainById.get(attempt.questionId);
     if (!domain) {
       continue;
     }

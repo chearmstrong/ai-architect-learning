@@ -8,18 +8,18 @@ The project is open source, but it is not affiliated with Anthropic and does not
 
 - Dashboard with current streak, total answered, accuracy, weakest domains, and recent sessions.
 - Practice mode with immediate answer feedback and explanations.
-- Exam-style mode with explanations deferred until session review.
-- Domain filtering for focused study.
+- Exam-style mode with December 2026 domain weights, focused scenario sets, and explanations deferred until review.
+- Domain filtering for focused study and a retry for missed questions.
 - Static TypeScript question bank with source links for every question.
 - Local browser progress only, stored in `localStorage`.
 - Reset control for clearing progress in the current browser.
-- Automated validation for question structure and source URL quality.
+- Automated validation for question structure, exam coverage, and source URL syntax.
 
 ## Tech Stack
 
 - React 19
-- Vite 5
-- TypeScript 5
+- Vite 8
+- TypeScript 7
 - Vitest
 - Testing Library
 - lucide-react
@@ -84,7 +84,7 @@ docs/
 
 ## Question Bank
 
-The shipped question bank currently contains 30 original questions, with at least six questions in each supported domain:
+The bank contains 87 original questions and covers all 30 task statements in the December 2026 exam guide. Practice includes supplementary questions, including cross-provider material. Exam-style sessions draw from the mapped bank. The five domains are:
 
 - Agent architecture
 - Tool design and MCP
@@ -97,7 +97,7 @@ Question content lives in `src/data/questions.ts`. Each question must:
 - Have exactly four choices.
 - Use a `correctChoiceId` that matches one of those choices.
 - Explain every answer choice.
-- Include at least one valid public source URL.
+- Cite at least one public technical source that supports the answer.
 - Be original text written for this repository.
 
 The validator in `src/data/validateQuestionBank.ts` enforces the structural rules during tests.

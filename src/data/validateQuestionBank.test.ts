@@ -85,8 +85,19 @@ describe("validateQuestionBank", () => {
     expect(validateQuestionBank(questions)).toEqual([]);
   });
 
+  it("uses consistent terminal punctuation within each question", () => {
+    const inconsistentQuestions = questions.filter(({ choices }) =>
+      new Set(choices.map(({ text }) => text.trimEnd().match(/[.!?]$/)?.[0])).size > 1,
+    );
+    expect(inconsistentQuestions.map(({ id }) => id)).toEqual([]);
+  });
+
   it("ships a useful first practice bank across every domain", () => {
-    expect(questions).toHaveLength(65);
+    const expectedTasks = [7, 5, 6, 6, 6].flatMap((count, index) =>
+      Array.from({ length: count }, (_, task) => `${index + 1}.${task + 1}`),
+    );
+    expect([...new Set(questions.flatMap(({ examTask }) => examTask ? [examTask] : []))].sort())
+      .toEqual(expectedTasks);
 
     for (const domain of Object.keys(domainLabels) as Array<keyof typeof domainLabels>) {
       expect(getQuestionCountForDomain(domain)).toBeGreaterThanOrEqual(6);

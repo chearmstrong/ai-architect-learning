@@ -19,10 +19,14 @@ export type SourceLink = {
   url: string;
 };
 
+export type CaseStudy = "service-desk" | "ci-review" | "invoice-pipeline";
+
 export type Question = {
   id: string;
   domain: Domain;
   difficulty: Difficulty;
+  examTask?: string;
+  caseStudy?: CaseStudy;
   prompt: string;
   choices: Choice[];
   correctChoiceId: string;
@@ -33,6 +37,7 @@ export type Question = {
 
 export type Attempt = {
   questionId: string;
+  domain?: Domain;
   sessionId: string;
   mode: QuizMode;
   selectedChoiceId: string;

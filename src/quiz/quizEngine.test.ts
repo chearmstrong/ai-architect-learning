@@ -7,6 +7,7 @@ const questions: Question[] = [
     id: "agent-architecture-001",
     domain: "agent-architecture",
     difficulty: "foundation",
+    examTask: "1.2",
     prompt: "Which design best preserves observability in a multi-agent system?",
     choices: [
       { id: "a", text: "Route all subagent work through a coordinator." },
@@ -28,6 +29,7 @@ const questions: Question[] = [
     id: "tool-mcp-001",
     domain: "tool-mcp",
     difficulty: "applied",
+    examTask: "2.1",
     prompt: "What most directly reduces incorrect tool selection?",
     choices: [
       { id: "a", text: "Write distinct tool descriptions." },
@@ -183,6 +185,26 @@ describe("quizEngine", () => {
     const updated = answerQuestion(session, session.questions[0].correctChoiceId, new Date("2026-06-16T10:01:00.000Z"));
     expect(updated.currentIndex).toBe(1);
     expect(updated.isComplete).toBe(true);
+  });
+
+  it("samples the December exam weights and excludes supplementary questions", () => {
+    const bank: Question[] = Array.from({ length: 5 }, (_, domain) =>
+      Array.from({ length: 30 }, (_, index) => ({
+        ...questions[0],
+        id: `${domain}-${index}`,
+        examTask: `${domain + 1}.1`,
+      })),
+    ).flat();
+    bank.push({ ...questions[0], id: "supplementary", examTask: undefined });
+    const session = createQuizSession({
+      questions: bank, mode: "exam", domain: "all", count: 100, now: new Date(), random: () => 0.5,
+    });
+
+    const counts = [1, 2, 3, 4, 5].map((domain) =>
+      session.questions.filter((question) => question.examTask === `${domain}.1`).length,
+    );
+    expect(counts).toEqual([27, 18, 20, 20, 15]);
+    expect(new Set(session.questions.map(({ id }) => id)).size).toBe(100);
   });
 
   it("delays feedback in exam mode", () => {

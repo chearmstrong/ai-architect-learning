@@ -15,14 +15,18 @@ type Screen = "dashboard" | "setup" | "quiz" | "review";
 const progressStore = createProgressStore(window.localStorage);
 
 function sessionToProgress(session: QuizSession): { attempts: Attempt[]; completedSession: CompletedSession } {
-  const attempts = Object.entries(session.answers).map(([questionId, answer]) => ({
-    questionId,
-    sessionId: session.id,
-    mode: session.mode,
-    selectedChoiceId: answer.selectedChoiceId,
-    isCorrect: answer.isCorrect,
-    answeredAt: answer.answeredAt,
-  }));
+  const attempts = session.questions.map((question) => {
+    const answer = session.answers[question.id];
+    return {
+      questionId: question.id,
+      domain: question.domain,
+      sessionId: session.id,
+      mode: session.mode,
+      selectedChoiceId: answer.selectedChoiceId,
+      isCorrect: answer.isCorrect,
+      answeredAt: answer.answeredAt,
+    };
+  });
 
   return {
     attempts,
@@ -58,9 +62,33 @@ export default function App() {
       mode: values.mode,
       domain: values.domain,
       count: values.count,
+      caseStudy: values.caseStudy,
       now: new Date(),
     });
     setActiveSession(session);
+    setScreen("quiz");
+  }
+
+  function retryMissedQuestions() {
+    if (!activeSession) {
+      return;
+    }
+
+    const missedIds = new Set(activeSession.questions
+      .filter((question) => activeSession.answers[question.id]?.isCorrect === false)
+      .map((question) => question.id));
+    const missed = questions.filter((question) => missedIds.has(question.id));
+    if (missed.length === 0) {
+      return;
+    }
+
+    setActiveSession(createQuizSession({
+      questions: missed,
+      mode: "practice",
+      domain: "all",
+      count: missed.length,
+      now: new Date(),
+    }));
     setScreen("quiz");
   }
 
@@ -123,7 +151,7 @@ export default function App() {
         />
       ) : null}
       {screen === "review" && activeSession ? (
-        <SessionReview session={activeSession} onDone={() => setScreen("dashboard")} />
+        <SessionReview session={activeSession} onRetry={retryMissedQuestions} onDone={() => setScreen("dashboard")} />
       ) : null}
     </main>
   );

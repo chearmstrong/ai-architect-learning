@@ -1,11 +1,14 @@
 import { useState } from "react";
-import { getQuestionCountForDomain } from "../data/domains";
-import type { Domain, QuizMode } from "../domain/types";
+import { caseStudies } from "../data/domains";
+import { questions } from "../data/questions";
+import { filterQuizQuestions } from "../quiz/quizEngine";
+import type { CaseStudy, Domain, QuizMode } from "../domain/types";
 
 export type QuizSetupValues = {
   mode: QuizMode;
   domain: Domain | "all";
   count: number;
+  caseStudy?: CaseStudy;
 };
 
 type QuizSetupProps = {
@@ -25,24 +28,23 @@ const domainOptions: Array<{ value: Domain | "all"; label: string }> = [
 
 export function QuizSetup({ maxCount, onCancel, onStart }: QuizSetupProps) {
   const [selectedDomain, setSelectedDomain] = useState<Domain | "all">("all");
-  const selectedMaxCount = selectedDomain === "all" ? maxCount : getQuestionCountForDomain(selectedDomain);
+  const [mode, setMode] = useState<QuizMode>("practice");
+  const [caseStudy, setCaseStudy] = useState<CaseStudy | "">("");
+  const selectedCase = mode === "exam" ? caseStudy || undefined : undefined;
+  const domain = selectedCase ? "all" : selectedDomain;
+  const selectedMaxCount = mode === "practice" && domain === "all"
+    ? maxCount
+    : filterQuizQuestions(questions, mode, domain, selectedCase).length;
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const domain = form.get("domain") as Domain | "all";
-    const availableCount = getQuestionCountForDomain(domain);
     const requestedCount = Number(form.get("count"));
-    const safeMaximum = Math.max(availableCount, 1);
     const count = Number.isFinite(requestedCount)
-      ? Math.min(Math.max(requestedCount, 1), safeMaximum)
+      ? Math.min(Math.max(requestedCount, 1), selectedMaxCount)
       : 1;
 
-    onStart({
-      mode: form.get("mode") as QuizMode,
-      domain,
-      count,
-    });
+    onStart({ mode, domain, count, ...(selectedCase ? { caseStudy: selectedCase } : {}) });
   }
 
   return (
@@ -51,17 +53,30 @@ export function QuizSetup({ maxCount, onCancel, onStart }: QuizSetupProps) {
 
       <label>
         Mode
-        <select name="mode" defaultValue="practice">
+        <select name="mode" value={mode} onChange={(event) => setMode(event.currentTarget.value as QuizMode)}>
           <option value="practice">Practice - show explanations immediately</option>
-          <option value="exam">Exam-style - review explanations at the end</option>
+          <option value="exam">Exam-style - December 2026 blueprint</option>
         </select>
       </label>
+
+      {mode === "exam" ? (
+        <label>
+          Scenario
+          <select value={caseStudy} onChange={(event) => setCaseStudy(event.currentTarget.value as CaseStudy | "")}>
+            <option value="">Mixed questions</option>
+            {Object.entries(caseStudies).map(([id, scenario]) => (
+              <option key={id} value={id}>{scenario.title}</option>
+            ))}
+          </select>
+        </label>
+      ) : null}
 
       <label>
         Domain
         <select
           name="domain"
-          defaultValue="all"
+          value={domain}
+          disabled={Boolean(selectedCase)}
           onChange={(event) => setSelectedDomain(event.currentTarget.value as Domain | "all")}
         >
           {domainOptions.map((option) => (

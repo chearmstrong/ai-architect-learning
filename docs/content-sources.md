@@ -2,6 +2,13 @@
 
 This app uses public sources to write original practice questions. Do not copy certification exam questions or course quiz questions verbatim unless the licence explicitly allows reuse.
 
+## Certification Coverage
+
+Use the December 2026 CCAR-F guide (v1.2) to map questions to numbered task statements. Its five domain weights are 27%, 18%, 20%, 20%, and 15% in the order used by the app. Use the guide for coverage and write original scenarios using the technical sources below.
+
+- Anthropic Partner Academy certification page: https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification
+- December 2026 exam guide: https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf
+
 ## Canonical Anthropic Sources
 
 - Claude API docs home: https://platform.claude.com/docs/en/home
@@ -11,22 +18,36 @@ This app uses public sources to write original practice questions. Do not copy c
 - Strict tool use: https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use
 - Structured outputs: https://platform.claude.com/docs/en/build-with-claude/structured-outputs
 - Prompt engineering overview: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview
-- Prompting best practices: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-best-practices
-- Define success and build evaluations: https://platform.claude.com/docs/en/build-with-claude/test-and-evaluate/define-success
+- Prompting best practices: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
+- Define success and build evaluations: https://platform.claude.com/docs/en/test-and-evaluate/develop-tests
 - Context windows: https://platform.claude.com/docs/en/build-with-claude/context-windows
 - Prompt caching: https://platform.claude.com/docs/en/build-with-claude/prompt-caching
-- Rate limits and errors: https://platform.claude.com/docs/en/api/rate-limits
+- Rate limits: https://platform.claude.com/docs/en/api/rate-limits
 - Claude Code memory: https://code.claude.com/docs/en/memory
 - Claude Code overview: https://code.claude.com/docs/en/overview
 - Claude Code subagents: https://code.claude.com/docs/en/sub-agents
 - Claude Code hooks: https://code.claude.com/docs/en/hooks
 
+- API errors: https://platform.claude.com/docs/en/api/errors
+- Handle tool calls: https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls
+- Stop reasons and fallback: https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons
+- Message Batches: https://platform.claude.com/docs/en/build-with-claude/batch-processing
+- Claude Code permissions: https://code.claude.com/docs/en/permissions
+- Claude Code CLI: https://code.claude.com/docs/en/cli-reference
+- Claude Code MCP: https://code.claude.com/docs/en/mcp
+- Claude Code skills: https://code.claude.com/docs/en/skills
+- Claude Agent SDK: https://code.claude.com/docs/en/agent-sdk/overview
+- Building effective agents: https://www.anthropic.com/research/building-effective-agents
+- Agent evaluations: https://www.anthropic.com/research/demystifying-evals-for-ai-agents
+- Grounding and uncertainty: https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations
+
 ## Public Learning Sources
 
-- Anthropic Academy course catalogue: https://anthropic.skilljar.com/
+- Claude Academy course catalogue: https://academy.claude.com/courses
+- Build an MCP server: https://academy.claude.com/courses/build-an-mcp-server
 - Anthropic prompt engineering tutorial: https://github.com/anthropics/prompt-eng-interactive-tutorial
 - Anthropic Claude cookbooks: https://github.com/anthropics/claude-cookbooks
-- Community study guide: https://github.com/paullarionov/claude-certified-architect
+- Optional independent study guide (topic orientation): https://github.com/paullarionov/claude-certified-architect
 
 ## Additional Provider And Standards Sources
 
@@ -38,31 +59,31 @@ Use these sources to keep the bank balanced across provider-specific implementat
 - Function calling: https://developers.openai.com/api/docs/guides/function-calling
 - Structured outputs: https://developers.openai.com/api/docs/guides/structured-outputs
 - Prompt engineering: https://developers.openai.com/api/docs/guides/prompt-engineering
-- Working with evals: https://developers.openai.com/api/docs/guides/evals
-- OpenAI Cookbook: https://cookbook.openai.com/
+- Evaluation best practices: https://developers.openai.com/api/docs/guides/evaluation-best-practices
+- OpenAI Cookbook: https://developers.openai.com/cookbook
 - Cookbook agents topic: https://developers.openai.com/cookbook/topic/agents
 - Cookbook evals topic: https://developers.openai.com/cookbook/topic/evals
 - Cookbook guardrails topic: https://developers.openai.com/cookbook/topic/guardrails
-- Codex best practices: https://developers.openai.com/codex/learn/best-practices
-- Codex AGENTS.md: https://developers.openai.com/codex/guides/agents-md
-- Codex subagents: https://developers.openai.com/codex/concepts/subagents
-- Codex MCP: https://developers.openai.com/codex/mcp
+- Codex best practices: https://learn.chatgpt.com/guides/best-practices
+- Codex AGENTS.md: https://learn.chatgpt.com/docs/agent-configuration/agents-md
+- Codex subagents: https://learn.chatgpt.com/docs/agent-configuration/subagents
+- Codex MCP: https://learn.chatgpt.com/docs/extend/mcp?surface=cli
 
 ### Google
 
-- Gemini function calling: https://ai.google.dev/gemini-api/docs/function-calling
-- Gemini structured outputs: https://ai.google.dev/gemini-api/docs/structured-output
-- Gemini grounding with Google Search: https://ai.google.dev/gemini-api/docs/google-search
+- Gemini function calling: https://aistudio.google.com/docs/function-calling
+- Gemini structured outputs: https://aistudio.google.com/docs/structured-output
+- Gemini grounding with Google Search: https://aistudio.google.com/docs/google-search
 
 ### Microsoft
 
 - AI agent orchestration patterns: https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/ai-agent-design-patterns
 - Microsoft Foundry Agent Service: https://learn.microsoft.com/en-us/azure/foundry/agents/overview
-- Semantic Kernel Agent Framework: https://learn.microsoft.com/en-us/semantic-kernel/frameworks/agent/
+- Microsoft Agent Framework: https://learn.microsoft.com/en-us/agent-framework/user-guide/overview
 
 ### AWS
 
-- Amazon Bedrock Agents: https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html
+- Amazon Bedrock AgentCore: https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html
 - Amazon Bedrock Guardrails: https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html
 
 ### Standards, Frameworks, And Security
@@ -74,16 +95,23 @@ Use these sources to keep the bank balanced across provider-specific implementat
 - Agent Skills optimizing descriptions: https://agentskills.io/skill-creation/optimizing-descriptions
 - Agent Skills evaluating skills: https://agentskills.io/skill-creation/evaluating-skills
 - Model Context Protocol introduction: https://modelcontextprotocol.io/docs/getting-started/intro
-- Model Context Protocol tools specification: https://modelcontextprotocol.io/specification/2025-06-18/server/tools
+- Model Context Protocol tools specification: https://modelcontextprotocol.io/specification/2026-07-28/server/tools
 - LangGraph overview: https://docs.langchain.com/oss/python/langgraph/overview
-- OWASP Top 10 for LLMs and Gen AI Apps 2025: https://genai.owasp.org/llm-top-10/
-- NIST AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework
+- OWASP Top 10 for LLM Applications 2026: https://genai.owasp.org/top-10-for-llm-applications-2026/
+- NIST AI Risk Management Framework: https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10
+
+- OWASP Top 10 for Agentic Applications: https://genai.owasp.org/top-10-for-agentic-applications-2026/
+- NIST Generative AI Profile: https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence
+
+## Source Review
+
+When updating the bank, sample the destination pages and confirm their titles and relevant sections. A successful status code can still lead to a generic landing page or a historical reference. Recheck the exam guide before changing weights or task mappings.
 
 ## Authoring Rules
 
-- Each question must cite at least one public source.
+- Cite at least one public technical page or section that supports the answer. Check the destination content after redirects. Assign an exam task only when the question tests that objective. Keep other material available for practice.
 - Explanations should teach the design principle, not only name the correct answer.
-- Distractors should be plausible architect mistakes.
+- Give each distractor a plausible trade-off or misconception. Keep choices comparable in detail and consistent in punctuation. Explain what makes each option fit or fail the scenario.
 - Prefer scenario questions for applied and scenario difficulty.
 - Prefer provider-neutral principles when a topic appears in multiple ecosystems, then cite provider docs as concrete implementations.
 - Keep provider-specific facts in questions only when the source is stable enough for learners to inspect later.

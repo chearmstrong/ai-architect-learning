@@ -1,4 +1,4 @@
-import { BarChart3, Flame, Github, Target, Trophy } from "lucide-react";
+import { BarChart3, CodeXml, Flame, Target, Trophy } from "lucide-react";
 import { domainLabels } from "../data/domains";
 import type { DashboardStats } from "../stats/stats";
 import { SettingsPanel } from "./SettingsPanel";
@@ -28,7 +28,7 @@ export function Dashboard({ stats, onStartQuiz, onResetProgress }: DashboardProp
             aria-label="View source on GitHub"
             title="View source on GitHub"
           >
-            <Github size={20} aria-hidden="true" />
+            <CodeXml size={20} aria-hidden="true" />
           </a>
           <button className="primary-button" onClick={onStartQuiz}>
             <Target size={18} aria-hidden="true" />

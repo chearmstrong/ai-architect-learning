@@ -1,4 +1,5 @@
-import type { Domain, Question, QuizMode } from "../domain/types";
+import { examDomainWeights } from "../data/domains";
+import type { CaseStudy, Domain, Question, QuizMode } from "../domain/types";
 
 export type QuizAnswer = {
   selectedChoiceId: string;
@@ -22,6 +23,7 @@ export type CreateQuizSessionInput = {
   mode: QuizMode;
   domain: Domain | "all";
   count: number;
+  caseStudy?: CaseStudy;
   now: Date;
   sessionId?: string;
   random?: () => number;
@@ -68,15 +70,60 @@ function randomizeQuestionChoices(question: Question, random: () => number): Que
   };
 }
 
+function getExamDomain(question: Question): Domain | undefined {
+  const domainNumber = Number(question.examTask?.split(".")[0]);
+  return examDomainWeights[domainNumber - 1]?.domain;
+}
+
+export function filterQuizQuestions(
+  questions: Question[],
+  mode: QuizMode,
+  domain: Domain | "all",
+  caseStudy?: CaseStudy,
+): Question[] {
+  return questions.filter((question) => {
+    const questionDomain = mode === "exam" ? getExamDomain(question) : question.domain;
+    return questionDomain
+      && (domain === "all" || questionDomain === domain)
+      && (!caseStudy || question.caseStudy === caseStudy);
+  });
+}
+
+function selectWeightedQuestions(questions: Question[], count: number): Question[] {
+  const buckets = examDomainWeights.map(({ domain, weight }) => ({
+    weight,
+    available: questions.filter((question) => getExamDomain(question) === domain),
+    selected: 0,
+  }));
+  const selected: Question[] = [];
+
+  while (selected.length < Math.min(count, questions.length)) {
+    const position = selected.length + 1;
+    const priority = (bucket: (typeof buckets)[number]) => position * bucket.weight / 100 - bucket.selected;
+    const next = buckets
+      .filter((bucket) => bucket.available.length > 0)
+      .sort((a, b) => priority(b) - priority(a))[0];
+    const question = next.available.pop();
+    if (question) {
+      selected.push(question);
+      next.selected += 1;
+    }
+  }
+
+  return selected;
+}
+
 export function createQuizSession(input: CreateQuizSessionInput): QuizSession {
-  const filtered =
-    input.domain === "all"
-      ? input.questions
-      : input.questions.filter((question) => question.domain === input.domain);
+  const filtered = filterQuizQuestions(input.questions, input.mode, input.domain, input.caseStudy);
   const random = input.random ?? Math.random;
-  const selectedQuestions = shuffleItems(filtered, random)
-    .slice(0, input.count)
-    .map((question) => randomizeQuestionChoices(question, random));
+  const shuffled = shuffleItems(filtered, random);
+  const selected = input.mode === "exam" && input.domain === "all" && !input.caseStudy
+    ? shuffleItems(selectWeightedQuestions(shuffled, input.count), random)
+    : shuffled.slice(0, input.count);
+  const selectedQuestions = selected.map((question) => ({
+    ...randomizeQuestionChoices(question, random),
+    domain: input.mode === "exam" ? getExamDomain(question) ?? question.domain : question.domain,
+  }));
 
   return {
     id: input.sessionId ?? createSessionId(input.now),

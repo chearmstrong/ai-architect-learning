@@ -65,6 +65,39 @@ describe("App", () => {
     random.mockRestore();
   });
 
+  it("reports the same exam domain in review and saved progress", async () => {
+    localStorage.clear();
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.999);
+
+    try {
+      render(<App />);
+      await userEvent.click(screen.getByRole("button", { name: "Start quiz" }));
+      await userEvent.selectOptions(screen.getByLabelText("Mode"), "exam");
+      await userEvent.selectOptions(screen.getByLabelText("Domain"), "context-reliability");
+      await userEvent.click(screen.getByRole("button", { name: "Start" }));
+      await userEvent.click(screen.getByRole("button", { name: /Return just the fields needed/ }));
+      await userEvent.click(screen.getByRole("button", { name: "Submit answer" }));
+      await userEvent.click(screen.getByRole("button", { name: /Increase the context limit and retain full responses/ }));
+      await userEvent.click(screen.getByRole("button", { name: "Submit answer" }));
+      await userEvent.click(screen.getByRole("button", { name: "End quiz" }));
+
+      expect(screen.getByText("Context and reliability")).toBeInTheDocument();
+      expect(screen.getByText("1/2")).toBeInTheDocument();
+      const saved = JSON.parse(localStorage.getItem("ai-architect-learning:progress:v1") ?? "{}");
+      expect(saved.attempts).toContainEqual(expect.objectContaining({
+        questionId: "agent-architecture-004",
+        domain: "context-reliability",
+        isCorrect: false,
+      }));
+
+      await userEvent.click(screen.getByRole("button", { name: "Back to dashboard" }));
+      expect(screen.getByText("Context and reliability")).toBeInTheDocument();
+      expect(screen.queryByText("Agent architecture")).not.toBeInTheDocument();
+    } finally {
+      random.mockRestore();
+    }
+  });
+
   it("requires exam answers to be submitted after selection", async () => {
     localStorage.clear();
     const random = vi.spyOn(Math, "random").mockReturnValue(0.999);
@@ -129,6 +162,47 @@ describe("App", () => {
     expect(saved.sessions[0].questionIds).toEqual(["agent-architecture-001"]);
 
     random.mockRestore();
+  });
+
+  it("retries just the missed questions as a separate practice session", async () => {
+    localStorage.clear();
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.999);
+
+    try {
+      render(<App />);
+      await userEvent.click(screen.getByRole("button", { name: "Start quiz" }));
+      await userEvent.selectOptions(screen.getByLabelText("Domain"), "agent-architecture");
+      await userEvent.click(screen.getByRole("button", { name: "Start" }));
+      await userEvent.click(screen.getByRole("button", { name: /Give each worker the complete document corpus/ }));
+      await userEvent.click(screen.getByRole("button", { name: "End quiz" }));
+      await userEvent.click(screen.getByRole("button", { name: "Retry missed questions" }));
+
+      expect(screen.getByText("Question 1 of 1")).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("button", { name: /Pass the relevant document text/ }));
+      expect(screen.getByRole("heading", { name: "Correct" })).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("button", { name: "Review session" }));
+      expect(screen.queryByRole("button", { name: "Retry missed questions" })).not.toBeInTheDocument();
+
+      const saved = JSON.parse(localStorage.getItem("ai-architect-learning:progress:v1") ?? "{}");
+      expect(saved.sessions).toHaveLength(2);
+      expect(saved.attempts.map(({ isCorrect }: { isCorrect: boolean }) => isCorrect)).toEqual([false, true]);
+    } finally {
+      random.mockRestore();
+    }
+  });
+
+  it("uses the selected shared case in exam mode", async () => {
+    render(<App />);
+    await userEvent.click(screen.getByRole("button", { name: "Start quiz" }));
+    await userEvent.selectOptions(screen.getByLabelText("Mode"), "exam");
+    await userEvent.selectOptions(screen.getByLabelText("Scenario"), "invoice-pipeline");
+    expect(screen.getByLabelText("Domain")).toBeDisabled();
+    expect(screen.getByText("Max: 3")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Start" }));
+
+    expect(screen.getByText("Invoice extraction.")).toBeInTheDocument();
+    expect(screen.getByText("Question 1 of 3")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Submit answer" })).toBeDisabled();
   });
 
   it("clears local progress after reset confirmation", async () => {

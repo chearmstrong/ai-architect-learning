@@ -1,9 +1,10 @@
-import { domainLabels } from "../data/domains";
+import { caseStudies, domainLabels } from "../data/domains";
 import type { Domain } from "../domain/types";
 import type { QuizSession } from "../quiz/quizEngine";
 
 type SessionReviewProps = {
   session: QuizSession;
+  onRetry: () => void;
   onDone: () => void;
 };
 
@@ -25,7 +26,7 @@ function getDomainBreakdown(session: QuizSession) {
   }));
 }
 
-export function SessionReview({ session, onDone }: SessionReviewProps) {
+export function SessionReview({ session, onRetry, onDone }: SessionReviewProps) {
   const correct = Object.values(session.answers).filter((answer) => answer.isCorrect).length;
   const total = session.questions.length;
   const domainBreakdown = getDomainBreakdown(session);
@@ -47,17 +48,24 @@ export function SessionReview({ session, onDone }: SessionReviewProps) {
             </li>
           ))}
         </ul>
-        <button className="primary-button review-summary-button" onClick={onDone}>
-          Back to dashboard
-        </button>
+        <div className="button-row review-summary-button">
+          {correct < total ? (
+            <button className="primary-button" onClick={onRetry}>Retry missed questions</button>
+          ) : null}
+          <button className={correct < total ? "secondary-button" : "primary-button"} onClick={onDone}>
+            Back to dashboard
+          </button>
+        </div>
       </div>
 
       {session.questions.map((question) => {
         const answer = session.answers[question.id];
         const selectedChoice = question.choices.find((choice) => choice.id === answer?.selectedChoiceId);
         const correctChoice = question.choices.find((choice) => choice.id === question.correctChoiceId);
+        const scenario = question.caseStudy ? caseStudies[question.caseStudy] : undefined;
         return (
           <article className="panel review-item" key={question.id}>
+            {scenario ? <p className="scenario-context"><strong>{scenario.title}.</strong> {scenario.context}</p> : null}
             <h2>{question.prompt}</h2>
             <p className={answer?.isCorrect ? "result-label correct-text" : "result-label incorrect-text"}>
               {answer?.isCorrect ? "Correct" : "Missed"}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { caseStudies } from "../data/domains";
 import type { Question } from "../domain/types";
 import type { QuizAnswer, QuizSession } from "../quiz/quizEngine";
 
@@ -70,6 +71,7 @@ export function QuizView({ session, onAnswer, onEmptyBack, onFinish }: QuizViewP
     );
   }
 
+  const scenario = question.caseStudy ? caseStudies[question.caseStudy] : undefined;
   const isAnswered = Boolean(answer);
   const requiresSubmit = session.mode === "exam" && !isAnswered;
 
@@ -93,6 +95,7 @@ export function QuizView({ session, onAnswer, onEmptyBack, onFinish }: QuizViewP
       <p className="eyebrow">
         Question {displayedQuestionIndex + 1} of {session.questions.length}
       </p>
+      {scenario ? <p className="scenario-context"><strong>{scenario.title}.</strong> {scenario.context}</p> : null}
       <h1>{question.prompt}</h1>
 
       <div className="choice-grid" key={question.id}>
