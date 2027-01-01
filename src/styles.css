@@ -270,6 +270,41 @@ a {
   white-space: nowrap;
 }
 
+.domain-list li {
+  display: grid;
+  gap: 6px 16px;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.domain-accuracy {
+  grid-column: 1 / -1;
+  height: 6px;
+  width: 100%;
+}
+
+@media (forced-colors: none) {
+  .domain-accuracy {
+    appearance: none;
+    background: #eadbc5;
+    border: 0;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .domain-accuracy::-webkit-meter-bar {
+    background: transparent;
+    border: 0;
+  }
+
+  .domain-accuracy::-webkit-meter-optimum-value {
+    background: #0e6f68;
+  }
+
+  .domain-accuracy::-moz-meter-bar {
+    background: #0e6f68;
+  }
+}
+
 .quiz-setup {
   background: rgba(255, 252, 246, 0.96);
   border: 1px solid #dfd0bb;
