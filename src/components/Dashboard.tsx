@@ -62,11 +62,17 @@ export function Dashboard({ stats, onStartQuiz, onResetProgress }: DashboardProp
         {stats.weakestDomains.length === 0 ? (
           <p>No attempts yet. Start a quiz to build your domain profile.</p>
         ) : (
-          <ul className="domain-list">
+          <ul className="domain-list" role="list">
             {stats.weakestDomains.map((domain) => (
               <li key={domain.domain}>
                 <span>{domainLabels[domain.domain]}</span>
                 <strong>{domain.accuracy}%</strong>
+                <meter
+                  className="domain-accuracy"
+                  aria-label={`${domainLabels[domain.domain]} accuracy`}
+                  max={100}
+                  value={domain.accuracy}
+                />
               </li>
             ))}
           </ul>
